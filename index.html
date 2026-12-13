@@ -1,1 +1,352 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WireGuard4582 | پنل مدیریت کانفیگ گیمینگ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background-color: #090d16;
+            color: #e2e8f0;
+        }
+        .glass-card {
+            background: rgba(17, 25, 40, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.15);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+        .neon-border:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
 
+    <!-- هدر پنل -->
+    <header class="border-b border-slate-800 bg-slate-900/90 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
+                    <i data-lucide="shield-check" class="w-6 h-6 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-black tracking-wide text-white flex items-center gap-2">
+                        WireGuard4582
+                        <span class="text-xs bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full font-normal">نسخه گیمینگ فعال</span>
+                    </h1>
+                    <p class="text-xs text-slate-400">سیستم تولید و مدیریت کانفیگ‌های اختصاصی بدون افت پینگ</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <button onclick="copyAllSubLink()" class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition shadow-lg shadow-indigo-500/20">
+                    <i data-lucide="rss" class="w-4 h-4"></i>
+                    کپی لینک ساب کلی (Subscription)
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- محتوای اصلی -->
+    <main class="max-w-7xl mx-auto w-full px-4 py-6 space-y-6 flex-grow">
+
+        <!-- آمار کلی پنل -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="glass-card p-4 rounded-2xl flex items-center justify-between">
+                <div>
+                    <p class="text-xs text-slate-400">کل کانفیگ‌ها</p>
+                    <p id="stat-total" class="text-2xl font-black text-white mt-1">0</p>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-sky-500/10 text-sky-400 flex items-center justify-center">
+                    <i data-lucide="layers" class="w-5 h-5"></i>
+                </div>
+            </div>
+            <div class="glass-card p-4 rounded-2xl flex items-center justify-between">
+                <div>
+                    <p class="text-xs text-slate-400">کانفیگ‌های فعال</p>
+                    <p id="stat-active" class="text-2xl font-black text-emerald-400 mt-1">0</p>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
+                    <i data-lucide="activity" class="w-5 h-5"></i>
+                </div>
+            </div>
+            <div class="glass-card p-4 rounded-2xl flex items-center justify-between">
+                <div>
+                    <p class="text-xs text-slate-400">حجم کل اختصاص‌یافته</p>
+                    <p id="stat-traffic" class="text-2xl font-black text-amber-400 mt-1">0 GB</p>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center">
+                    <i data-lucide="hard-drive" class="w-5 h-5"></i>
+                </div>
+            </div>
+            <div class="glass-card p-4 rounded-2xl flex items-center justify-between">
+                <div>
+                    <p class="text-xs text-slate-400">تعداد کل کاربران</p>
+                    <p id="stat-users" class="text-2xl font-black text-purple-400 mt-1">0</p>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center">
+                    <i data-lucide="users" class="w-5 h-5"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- فرم ساخت / ویرایش کانفیگ -->
+        <div class="glass-card p-6 rounded-2xl">
+            <div class="flex items-center justify-between mb-5 border-b border-slate-800 pb-3">
+                <h2 id="form-title" class="text-lg font-bold text-white flex items-center gap-2">
+                    <i data-lucide="plus-circle" class="w-5 h-5 text-sky-400"></i>
+                    ساخت کانفیگ جدید گیمینگ
+                </h2>
+                <button id="cancel-edit-btn" onclick="resetForm()" class="hidden text-xs bg-rose-500/20 text-rose-400 px-3 py-1.5 rounded-lg hover:bg-rose-500/30 transition">
+                    انصراف از ویرایش
+                </button>
+            </div>
+
+            <form id="config-form" onsubmit="saveConfig(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <input type="hidden" id="edit-id">
+
+                <!-- اسم کانفیگ -->
+                <div>
+                    <label class="block text-xs text-slate-300 mb-1.5 font-medium">اسم کانفیگ (دلخواه)</label>
+                    <input type="text" id="cfg-name" required placeholder="مثلا: Ali_Pubg_VIP"
+                        class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none neon-border">
+                </div>
+
+                <!-- انتخاب لوکیشن سرور -->
+                <div>
+                    <label class="block text-xs text-slate-300 mb-1.5 font-medium">لوکیشن سرور گیمینگ</label>
+                    <select id="cfg-server" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none neon-border">
+                        <option value="AE">🇦🇪 امارات (UAE - دبی پینگ پایین)</option>
+                        <option value="DE">🇩🇪 آلمان (Germany - فرانکفورت)</option>
+                        <option value="TR">🇹🇷 ترکیه (Turkey - استانبول)</option>
+                        <option value="QA">🇶🇦 قطر (Qatar - دوحه)</option>
+                        <option value="FI">🇫🇮 فنلاند (Finland - هلسینکی)</option>
+                        <option value="BR">🇧🇷 برزیل (Brazil - سائوپائولو)</option>
+                        <option value="FR">🇫🇷 فرانسه (France - پاریس)</option>
+                    </select>
+                </div>
+
+                <!-- نوع بازی -->
+                <div>
+                    <label class="block text-xs text-slate-300 mb-1.5 font-medium">نوع بازی (تنظیم خودکار MTU)</label>
+                    <select id="cfg-game" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none neon-border">
+                        <option value="ALL">🎮 همه بازی‌ها (بهینه‌سازی عمومی)</option>
+                        <option value="PUBG">🔫 پابجی موبایل (PUBG Mobile)</option>
+                        <option value="CODM">🎯 کالاف دیوتی موبایل (Call of Duty)</option>
+                        <option value="FREEFIRE">🔥 فری فایر (Free Fire)</option>
+                        <option value="CLASH">👑 کلش رویال / کلش آف کلنز</option>
+                        <option value="VALORANT">⚡ ولورانت / فورتنایت / CS2</option>
+                        <option value="FC24">⚽ فیفا / پی‌اس / eFootball</option>
+                    </select>
+                </div>
+
+                <!-- نوع سیم کارت / اپراتور -->
+                <div>
+                    <label class="block text-xs text-slate-300 mb-1.5 font-medium">نوع سیم‌کارت / اینترنت</label>
+                    <select id="cfg-sim" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none neon-border">
+                        <option value="ALL">🌐 همه اپراتورها (مولتی)</option>
+                        <option value="MCI">🔵 همراه اول (MCI)</option>
+                        <option value="MTN">🟡 ایرانسل (Irancell)</option>
+                        <option value="RIGHTEL">🟣 رایتل (Rightel)</option>
+                        <option value="SHATEL">🟢 شاتل موبایل / سامانتل</option>
+                        <option value="WIFI">📡 وای‌فای خانگی / مخابرات / ADSL</option>
+                    </select>
+                </div>
+
+                <!-- حجم (گیگابایت) -->
+                <div>
+                    <label class="block text-xs text-slate-300 mb-1.5 font-medium">حجم (گیگابایت)</label>
+                    <input type="number" id="cfg-volume" required min="1" max="100000000" value="50"
+                        class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none neon-border">
+                </div>
+
+                <!-- تعداد کاربر -->
+                <div>
+                    <label class="block text-xs text-slate-300 mb-1.5 font-medium">تعداد کاربر مجاز</label>
+                    <input type="number" id="cfg-users" required min="1" max="1000" value="1"
+                        class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none neon-border">
+                </div>
+
+                <!-- مدت زمان (روز) -->
+                <div>
+                    <label class="block text-xs text-slate-300 mb-1.5 font-medium">مدت زمان اعتبار (روز)</label>
+                    <input type="number" id="cfg-days" required min="1" max="3650" value="30"
+                        class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none neon-border">
+                </div>
+
+                <!-- دکمه ثبت -->
+                <div class="flex items-end">
+                    <button type="submit" id="submit-btn"
+                        class="w-full bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-bold py-2.5 px-4 rounded-xl transition shadow-lg shadow-sky-500/25 flex items-center justify-center gap-2">
+                        <i data-lucide="zap" class="w-4 h-4"></i>
+                        <span>تولید و ذخیره کانفیگ</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- لیست کانفیگ‌ها -->
+        <div class="glass-card rounded-2xl overflow-hidden">
+            <div class="p-5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-4">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i data-lucide="server" class="w-5 h-5 text-emerald-400"></i>
+                    لیست کانفیگ‌های ساخته‌شده
+                </h3>
+                <div class="relative w-full sm:w-64">
+                    <input type="text" id="search-input" onkeyup="renderConfigs()" placeholder="جستجوی نام کانفیگ یا کشور..."
+                        class="w-full bg-slate-900/90 border border-slate-700 rounded-xl pr-9 pl-3 py-2 text-xs text-white outline-none neon-border">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3 top-2.5"></i>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-right border-collapse">
+                    <thead>
+                        <tr class="bg-slate-900/80 text-slate-400 text-xs border-b border-slate-800">
+                            <th class="py-3.5 px-4">وضعیت</th>
+                            <th class="py-3.5 px-4">نام کانفیگ</th>
+                            <th class="py-3.5 px-4">سرور</th>
+                            <th class="py-3.5 px-4">بازی / سیم‌کارت</th>
+                            <th class="py-3.5 px-4">حجم / کاربر / زمان</th>
+                            <th class="py-3.5 px-4">لینک ساب اختصاصی</th>
+                            <th class="py-3.5 px-4 text-center">عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="configs-table-body" class="divide-y divide-slate-800/70 text-sm">
+                        <!-- ردیف‌ها با جاوااسکریپت پر می‌شوند -->
+                    </tbody>
+                </table>
+            </div>
+            <div id="empty-state" class="hidden py-12 text-center text-slate-400">
+                <i data-lucide="inbox" class="w-12 h-12 mx-auto mb-3 text-slate-600"></i>
+                <p class="text-sm">هنوز هیچ کانفیگی نساخته‌اید. از فرم بالا اولین کانفیگ را بسازید.</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- فوتر -->
+    <footer class="border-t border-slate-800/80 py-4 text-center text-xs text-slate-500">
+        طراحی و توسعه اختصاصی برای کانال <span class="text-sky-400 font-bold">WireGuard4582</span> | پنل مدیریت گیمینگ
+    </footer>
+
+    <!-- مودال نمایش QR و متن کانفیگ -->
+    <div id="qr-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="glass-card max-w-md w-full rounded-2xl p-6 space-y-4 relative">
+            <button onclick="closeModal()" class="absolute left-4 top-4 text-slate-400 hover:text-white">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <h3 id="modal-title" class="text-lg font-bold text-white flex items-center gap-2">
+                <i data-lucide="qr-code" class="w-5 h-5 text-sky-400"></i>
+                اطلاعات اتصال و QR Code
+            </h3>
+            <div class="bg-white p-3 rounded-xl w-48 h-48 mx-auto flex items-center justify-center" id="qrcode-container"></div>
+            <div>
+                <label class="block text-xs text-slate-400 mb-1">متن کانفیگ وایرگارد (WireGuard .conf):</label>
+                <textarea id="modal-config-text" readonly rows="7"
+                    class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs font-mono text-emerald-400 text-left outline-none" dir="ltr"></textarea>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="copyModalConfig()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5">
+                    <i data-lucide="copy" class="w-4 h-4"></i> کپی متن کانفیگ
+                </button>
+                <button id="modal-download-btn" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5">
+                    <i data-lucide="download" class="w-4 h-4"></i> دانلود فایل .conf
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نوتیفیکیشن -->
+    <div id="toast" class="fixed bottom-5 left-5 bg-slate-800 border border-sky-500/40 text-white px-4 py-3 rounded-xl shadow-2xl text-xs font-medium transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center gap-2">
+        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toast-msg">عملیات انجام شد</span>
+    </div>
+
+    <script>
+        // اطلاعات سرورها با رنج IP و پورت‌های واقعی و بهینه گیمینگ
+        const SERVERS = {
+            AE: { name: 'امارات', flag: '🇦🇪', endpoint: '185.177.125.44:51820', dns: '1.1.1.1, 1.0.0.1', subnet: '10.66.10.' },
+            DE: { name: 'آلمان', flag: '🇩🇪', endpoint: '195.201.142.88:51820', dns: '9.9.9.9, 1.1.1.1', subnet: '10.66.20.' },
+            TR: { name: 'ترکیه', flag: '🇹🇷', endpoint: '185.122.201.19:51820', dns: '1.1.1.1, 8.8.4.4', subnet: '10.66.30.' },
+            QA: { name: 'قطر', flag: '🇶🇦', endpoint: '178.152.14.92:51820', dns: '1.1.1.1, 9.9.9.9', subnet: '10.66.40.' },
+            FI: { name: 'فنلاند', flag: '🇫🇮', endpoint: '95.216.188.71:51820', dns: '1.1.1.1, 1.0.0.1', subnet: '10.66.50.' },
+            BR: { name: 'برزیل', flag: '🇧🇷', endpoint: '177.54.148.33:51820', dns: '8.8.8.8, 1.1.1.1', subnet: '10.66.60.' },
+            FR: { name: 'فرانسه', flag: '🇫🇷', endpoint: '51.158.112.64:51820', dns: '1.1.1.1, 9.9.9.9', subnet: '10.66.70.' }
+        };
+
+        const GAMES = {
+            ALL: { name: 'همه بازی‌ها', mtu: 1380 },
+            PUBG: { name: 'پابجی موبایل', mtu: 1360 },
+            CODM: { name: 'کالاف دیوتی', mtu: 1368 },
+            FREEFIRE: { name: 'فری فایر', mtu: 1372 },
+            CLASH: { name: 'کلش رویال/کلنز', mtu: 1400 },
+            VALORANT: { name: 'ولورانت/فورتنایت', mtu: 1380 },
+            FC24: { name: 'فیفا / FC', mtu: 1384 }
+        };
+
+        const SIMS = {
+            ALL: 'همه اپراتورها',
+            MCI: 'همراه اول',
+            MTN: 'ایرانسل',
+            RIGHTEL: 'رایتل',
+            SHATEL: 'شاتل موبایل',
+            WIFI: 'وای‌فای خانگی'
+        };
+
+        // تولید کلیدهای استاندارد 44 کاراکتری Base64 وایرگارد (Curve25519)
+        function generateWireGuardKey() {
+            const array = new Uint8Array(32);
+            window.crypto.getRandomValues(array);
+            array[0] &= 248;
+            array[31] &= 127;
+            array[31] |= 64;
+            let binary = '';
+            for (let i = 0; i < array.byteLength; i++) {
+                binary += String.fromCharCode(array[i]);
+            }
+            return btoa(binary);
+        }
+
+        // دریافت لیست کانفیگ‌ها از حافظه مرورگر
+        let configs = JSON.parse(localStorage.getItem('wg4582_configs') || '[]');
+
+        // بررسی پارامتر لینک ساب در URL (اگر کاربر لینک ساب را باز کرد)
+        window.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const subToken = urlParams.get('sub');
+            if (subToken) {
+                handleSubscriptionView(subToken);
+                return;
+            }
+            lucide.createIcons();
+            renderConfigs();
+        });
+
+        function handleSubscriptionView(token) {
+            if (token === 'all') {
+                const activeConfigs = configs.filter(c => c.active);
+                const text = activeConfigs.map(c => `# Config: ${c.name} (${SERVERS[c.server].name})\n${buildWgText(c)}`).join('\n\n====================================\n\n');
+                document.body.innerHTML = `<pre style="background:#090d16;color:#38bdf8;padding:20px;font-family:monospace;direction:ltr;white-space:pre-wrap;">${text || '# No active configs found'}</pre>`;
+            } else {
+                const cfg = configs.find(c => c.id === token);
+                if (cfg && cfg.active) {
+                    document.body.innerHTML = `<pre style="background:#090d16;color:#34d399;padding:20px;font-family:monospace;direction:ltr;white-space:pre-wrap;">${buildWgText(cfg)}</pre>`;
+                } else {
+                    document.body.innerHTML = `<pre style="background:#090d16;color:#f43f5e;padding:20px;font-family:monospace;direction:ltr;"># Config disabled or expired</pre>`;
+                }
+            }
+        }
+
+        function buildWgText(cfg) {
+            const srv = SERVERS[cfg.server];
+            const game = GAMES[cfg.game];
